@@ -625,10 +625,10 @@ namespace Web.Controllers
                 {
                     if (string.IsNullOrEmpty(jcoor))
                     {
-                        ViewBag.applyFor = ApplyForEnum.Officers;                    }
+                        ViewBag.applyFor = (byte) ApplyForEnum.Officers;                    }
                     else
                     {
-                        ViewBag.applyFor = ApplyForEnum.JCO_ORs;
+                        ViewBag.applyFor = (byte) ApplyForEnum.JCO_ORs;
                     }
                     return View();
                 }

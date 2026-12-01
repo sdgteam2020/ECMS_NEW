@@ -82,7 +82,21 @@
                     <div class="form-group row ecms-hold-form-row">
                         <label for="txtArmyNo" class="col-form-label col-sm-4 fw-bold">Army No<i class="fas fa-asterisk mand1"></i></label>
                         <div class="col-sm-8">
-                            <input class="form-control" placeholder="Enter Army No" id="txtArmyNo" name="txtArmyNo" minlength="8" maxlength="9" autocomplete="off" data-val="true" data-val-regex="This special chars and space not allowed for security reasons." data-val-required="Army No is required." data-val-regex-pattern="^[\w]+$" />
+                            @* <input class="form-control" placeholder="Enter Army No" id="txtArmyNo" name="txtArmyNo" minlength="8" maxlength="9" autocomplete="off" data-val="true" data-val-regex="This special chars and space not allowed for security reasons." data-val-required="Army No is required." data-val-regex-pattern="^[\w]+$" /> *@
+                            <input class="form-control1 js-uppercase"
+                                   placeholder="Enter Army No"
+                                   id="txtArmyNo"
+                                   name="txtArmyNo"
+                                   maxlength="9"
+                                   minlength="7"
+                                   data-val-maxlength-max="9"
+                                   data-val-minlength-min="7"
+                                   data-val-maxlength="Maximum length of Offr Army No is nine alphanumeric."
+                                   data-val-minlength="Minimum length of Offr Army No is seven alphanumeric."
+                                   data-val="true"
+                                   data-val-regex="Please enter a valid Army No. Examples: V12345X, IC123456L, NTR12345X."
+                                   data-val-required="Army No is required."
+                                   data-val-regex-pattern="^(?:[A-Z]{1,2}[0-9]{5,6}|[A-Z]{3}[0-9]{5})[A-Z]$" />
                             <span class="text-danger field-validation-valid" data-valmsg-for="txtArmyNo" data-valmsg-replace="true"></span>
                         </div>
                     </div>

@@ -10,6 +10,10 @@ $(function () {
 
     prepareICardHoldModal();
 
+    $('input.js-uppercase').on('input', function () {
+        this.value = this.value.toUpperCase();
+    });
+
     BindData(cvalue, function () {
     });
     $('.select2').select2({
