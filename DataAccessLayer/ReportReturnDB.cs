@@ -1469,14 +1469,14 @@ namespace DataAccessLayer
             // Common unit filter reused in all choices
             string unitFilter = @"
                                 (
-                                    (@UnitType = 1 AND
+                                    (@UnitType = @Unit AND
                                         unit.ComdId = ISNULL(@ComdId, unit.ComdId)
                                         AND unit.CorpsId = ISNULL(@CorpsId, unit.CorpsId)
                                         AND unit.DivId = ISNULL(@DivId, unit.DivId)
                                         AND unit.BdeId = ISNULL(@BdeId, unit.BdeId)
                                     )
                                     OR
-                                    (@UnitType = 2 AND
+                                    (@UnitType = @FmnHQ AND
                                         unit.ComdId = ISNULL(@ComdId, unit.ComdId)
                                         AND unit.CorpsId = ISNULL(@CorpsId, unit.CorpsId)
                                         AND unit.DivId = ISNULL(@DivId, unit.DivId)
@@ -1484,7 +1484,7 @@ namespace DataAccessLayer
                                         AND unit.FmnBranchID = ISNULL(@FmnBranchID, unit.FmnBranchID)
                                     )
                                     OR
-                                    (@UnitType = 3 AND
+                                    (@UnitType = @Dte_Sub_Branch AND
                                         unit.PsoId = ISNULL(@PsoId, unit.PsoId)
                                         AND unit.SubDteId = ISNULL(@SubDteId, unit.SubDteId)
                                     )
@@ -1504,13 +1504,13 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,basi.FName,basi.LName,ServiceNo,ranks.RankAbbreviation RankName,marmed.Abbreviation as ArmedAbbreviation,req.CardExportedOn as ActionOn";
                 fromJoinClause = @"from TrnStepCounter step
-                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=1 AND step.StepId=5 
+                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=@RunningStatusId AND step.StepId=@Exported
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId AND basi.ApplyForId=@ApplyForId
                                     INNER JOIN MArmedType marmed on basi.ArmedId=marmed.ArmedId
                                     INNER JOIN MRank ranks on ranks.RankId=basi.RankId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 fromJoinCount = @"from TrnStepCounter step
-                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=1 AND step.StepId=5 
+                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=@RunningStatusId AND step.StepId=@Exported 
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId AND basi.ApplyForId=@ApplyForId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 whereClause = $@"WHERE
@@ -1528,13 +1528,13 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,basi.FName,basi.LName,ServiceNo,ranks.RankAbbreviation RankName,marmed.Abbreviation as ArmedAbbreviation,req.CardPrintedOn as ActionOn";
                 fromJoinClause = @"from TrnStepCounter step
-                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=1 AND step.StepId=6
+                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=@RunningStatusId AND step.StepId=@ICardPrint
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId AND basi.ApplyForId=@ApplyForId
                                     INNER JOIN MArmedType marmed on basi.ArmedId=marmed.ArmedId
                                     INNER JOIN MRank ranks on ranks.RankId=basi.RankId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 fromJoinCount = @"from TrnStepCounter step
-                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=1 AND step.StepId=6
+                                    INNER JOIN TrnICardRequest req on step.RequestId=req.RequestId AND req.StatusId=@RunningStatusId AND step.StepId=@ICardPrint
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId AND basi.ApplyForId=@ApplyForId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 whereClause = $@"WHERE
@@ -1552,9 +1552,9 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,ranks.RankAbbreviation as RankName ,basi.FName,basi.LName,basi.ServiceNo,marmed.Abbreviation as ArmedAbbreviation,dcard.OutDate as ActionOn,fromRanks.RankAbbreviation as FromRankName,fromUp.Name as FromName,toRanks.RankAbbreviation as ToRankName,toUp.Name as ToName,fromUp.ArmyNo as FromServiceNo,toUp.ArmyNo as ToServiceNo,fromAspUser.DomainId as FromDID,toAspUser.DomainId as ToDID";
                 fromJoinClause = @"from TrnDispatchCardMapping dcm --Card Dispatch to Regiment / Officer Record Office
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=1 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=11
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByAFSAC AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardDispatchToRegimentOrOfficerRecordOffice
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MArmedType marmed on basi.ArmedId=marmed.ArmedId
                                     INNER JOIN MRank ranks on ranks.RankId=basi.RankId
@@ -1566,9 +1566,9 @@ namespace DataAccessLayer
                                     INNER JOIN AspNetUsers fromAspUser on dcard.FromAspNetUsersId = fromAspUser.Id
                                     INNER JOIN AspNetUsers toAspUser on dcard.ToAspNetUsersId = toAspUser.Id";
                 fromJoinCount = @"from TrnDispatchCardMapping dcm --Card Dispatch to Regiment / Officer Record Office
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=1 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=11
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByAFSAC AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardDispatchToRegimentOrOfficerRecordOffice
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 whereClause = $@"WHERE
@@ -1586,9 +1586,9 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,ranks.RankAbbreviation as RankName ,basi.FName,basi.LName,basi.ServiceNo,marmed.Abbreviation as ArmedAbbreviation,dcard.ReceiptDate as ActionOn,fromRanks.RankAbbreviation as FromRankName,fromUp.Name as FromName,toRanks.RankAbbreviation as ToRankName,toUp.Name as ToName,fromUp.ArmyNo as FromServiceNo,toUp.ArmyNo as ToServiceNo,fromAspUser.DomainId as FromDID,toAspUser.DomainId as ToDID";
                 fromJoinClause = @"from TrnDispatchCardMapping dcm --Card in Regiment / Officer Record Office
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=1 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=12
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByAFSAC AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardInRegimentOrOfficerRecordOffice
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MArmedType marmed on basi.ArmedId=marmed.ArmedId
                                     INNER JOIN MRank ranks on ranks.RankId=basi.RankId
@@ -1600,9 +1600,9 @@ namespace DataAccessLayer
                                     INNER JOIN AspNetUsers fromAspUser on dcard.FromAspNetUsersId = fromAspUser.Id
                                     INNER JOIN AspNetUsers toAspUser on dcard.ToAspNetUsersId = toAspUser.Id";
                 fromJoinCount = @"from TrnDispatchCardMapping dcm --Card in Regiment / Officer Record Office
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=1 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=12
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByAFSAC AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardInRegimentOrOfficerRecordOffice
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 whereClause = $@"WHERE
@@ -1620,9 +1620,9 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,ranks.RankAbbreviation as RankName ,basi.FName,basi.LName,basi.ServiceNo,marmed.Abbreviation as ArmedAbbreviation,dcard.OutDate as ActionOn,fromRanks.RankAbbreviation as FromRankName,fromUp.Name as FromName,toRanks.RankAbbreviation as ToRankName,toUp.Name as ToName,fromUp.ArmyNo as FromServiceNo,toUp.ArmyNo as ToServiceNo,fromAspUser.DomainId as FromDID,toAspUser.DomainId as ToDID";
                 fromJoinClause = @"from TrnDispatchCardMapping dcm  --Card Dispatch to Unit
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=2 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=13
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByORO_RegCenter AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardDispatchToUnit
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MArmedType marmed on basi.ArmedId=marmed.ArmedId
                                     INNER JOIN MRank ranks on ranks.RankId=basi.RankId
@@ -1634,9 +1634,9 @@ namespace DataAccessLayer
                                     INNER JOIN AspNetUsers fromAspUser on dcard.FromAspNetUsersId = fromAspUser.Id
                                     INNER JOIN AspNetUsers toAspUser on dcard.ToAspNetUsersId = toAspUser.Id";
                 fromJoinCount = @"from TrnDispatchCardMapping dcm  --Card Dispatch to Unit
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=2 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=13
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByORO_RegCenter AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardDispatchToUnit
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
 
@@ -1655,9 +1655,9 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,ranks.RankAbbreviation as RankName ,basi.FName,basi.LName,basi.ServiceNo,marmed.Abbreviation as ArmedAbbreviation,dcard.ReceiptDate as ActionOn,fromRanks.RankAbbreviation as FromRankName,fromUp.Name as FromName,toRanks.RankAbbreviation as ToRankName,toUp.Name as ToName,fromUp.ArmyNo as FromServiceNo,toUp.ArmyNo as ToServiceNo,fromAspUser.DomainId as FromDID,toAspUser.DomainId as ToDID";
                 fromJoinClause = @"from TrnDispatchCardMapping dcm --Card in Unit
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=2 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=14
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByORO_RegCenter AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardInUnit
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MArmedType marmed on basi.ArmedId=marmed.ArmedId
                                     INNER JOIN MRank ranks on ranks.RankId=basi.RankId
@@ -1669,9 +1669,9 @@ namespace DataAccessLayer
                                     INNER JOIN AspNetUsers fromAspUser on dcard.FromAspNetUsersId = fromAspUser.Id
                                     INNER JOIN AspNetUsers toAspUser on dcard.ToAspNetUsersId = toAspUser.Id";
                 fromJoinCount = @"from TrnDispatchCardMapping dcm --Card in Unit
-                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=2 AND dcard.ApplyForId=@ApplyForId
-                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=1
-                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=14
+                                    INNER JOIN TrnDispatchCard dcard on dcm.DispatchCardId =dcard.DispatchCardId AND dcard.Step=@DispatchByORO_RegCenter AND dcard.ApplyForId=@ApplyForId
+                                    INNER JOIN TrnICardRequest req on dcm.RequestId=req.RequestId AND req.StatusId=@RunningStatusId
+                                    INNER JOIN TrnStepCounter step on req.RequestId=step.RequestId AND step.StepId=@CardInUnit
                                     INNER JOIN BasicDetails basi on req.BasicDetailId=basi.BasicDetailId
                                     INNER JOIN MapUnit unit on basi.UnitId=unit.UnitMapId";
                 whereClause = $@"WHERE
@@ -1689,8 +1689,8 @@ namespace DataAccessLayer
                 };
                 selectFields = @"req.RequestId,ranks.RankAbbreviation AS RankName,basi2.FName,basi2.LName,basi2.ServiceNo,marmed.Abbreviation AS ArmedAbbreviation,dist.DistributedOn AS ActionOn,toRanks.RankAbbreviation AS ToRankName,toUp.Name AS ToName,toUp.ArmyNo AS ToServiceNo,toAspUser.DomainId AS ToDID";
                 fromJoinClause = @" FROM TrnDistributeCards dist
-                                    INNER JOIN TrnStepCounter step ON dist.RequestId = step.RequestId AND step.StepId = 15
-                                    INNER JOIN TrnICardRequest req ON step.RequestId = req.RequestId AND req.StatusId = 2
+                                    INNER JOIN TrnStepCounter step ON dist.RequestId = step.RequestId AND step.StepId = @ICardDistributed
+                                    INNER JOIN TrnICardRequest req ON step.RequestId = req.RequestId AND req.StatusId = @CompleteStatusId
                                     INNER JOIN AFSAC2.dbo.BasicDetails basi2 ON req.BasicDetailId = basi2.BasicDetailId AND basi2.ApplyForId = @ApplyForId
                                     INNER JOIN MArmedType marmed ON marmed.ArmedId = basi2.ArmedId
                                     INNER JOIN MRank ranks ON ranks.RankId = basi2.RankId
@@ -1699,8 +1699,8 @@ namespace DataAccessLayer
                                     INNER JOIN MRank toRanks ON toUp.RankId = toRanks.RankId
                                     INNER JOIN AspNetUsers toAspUser ON dist.Updatedby = toAspUser.Id";
                 fromJoinCount= @"   FROM TrnDistributeCards dist
-                                    INNER JOIN TrnStepCounter step ON dist.RequestId = step.RequestId AND step.StepId = 15
-                                    INNER JOIN TrnICardRequest req ON step.RequestId = req.RequestId AND req.StatusId = 2
+                                    INNER JOIN TrnStepCounter step ON dist.RequestId = step.RequestId AND step.StepId = @ICardDistributed
+                                    INNER JOIN TrnICardRequest req ON step.RequestId = req.RequestId AND req.StatusId = @CompleteStatusId
                                     INNER JOIN AFSAC2.dbo.BasicDetails basi2 ON req.BasicDetailId = basi2.BasicDetailId AND basi2.ApplyForId = @ApplyForId
                                     INNER JOIN MapUnit unit ON unit.UnitMapId = basi2.UnitId";
                 whereClause = $@"WHERE
@@ -1749,8 +1749,22 @@ namespace DataAccessLayer
                         parameters.Add("@Start", dTO.Start, DbType.Int32);
                         parameters.Add("@Length", dTO.Length, DbType.Int32);
                         parameters.Add("@SearchTerm", searchTerm, DbType.String, ParameterDirection.Input);
+                        parameters.Add("@Unit", (byte)UnitTypeEnum.Unit, DbType.Byte);
+                        parameters.Add("@FmnHQ", (byte)UnitTypeEnum.FmnHQ, DbType.Byte);
+                        parameters.Add("@Dte_Sub_Branch", (byte)UnitTypeEnum.Dte_Sub_Branch, DbType.Byte);
+                        parameters.Add("@RunningStatusId", (byte)RequestStatusEnum.Running);
+                        parameters.Add("@CompleteStatusId", (byte)RequestStatusEnum.Complete);
+                        parameters.Add("@Exported", (byte)ApplicationStepEnum.Exported);
+                        parameters.Add("@ICardPrint", (byte)ApplicationStepEnum.ICardPrint);
+                        parameters.Add("@CardDispatchToRegimentOrOfficerRecordOffice", (byte)ApplicationStepEnum.CardDispatchToRegimentOrOfficerRecordOffice);
+                        parameters.Add("@CardInRegimentOrOfficerRecordOffice", (byte)ApplicationStepEnum.CardInRegimentOrOfficerRecordOffice);
+                        parameters.Add("@CardDispatchToUnit", (byte)ApplicationStepEnum.CardDispatchToUnit);
+                        parameters.Add("@CardInUnit", (byte)ApplicationStepEnum.CardInUnit);
+                        parameters.Add("@ICardDistributed", (byte)ApplicationStepEnum.ICardDistributed);
+                        parameters.Add("@DispatchByAFSAC", (byte)DispatchByEnum.AFSAC, DbType.Byte);
+                        parameters.Add("@DispatchByORO_RegCenter", (byte)DispatchByEnum.ORO_RegCenter, DbType.Byte);
 
-                        using var multi = await connection.QueryMultipleAsync(sql, parameters);
+                    using var multi = await connection.QueryMultipleAsync(sql, parameters);
 
                         var totalRecords = await multi.ReadFirstOrDefaultAsync<int>();
 

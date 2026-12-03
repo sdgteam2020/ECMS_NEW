@@ -48,12 +48,12 @@ namespace DataAccessLayer
                 MTrnFwd? mTrnFwd = await _context.TrnFwds.FindAsync(TrnFwdId);
                 if(mTrnFwd!=null)
                 {
-                    if(mTrnFwd.FwdStatusId==4)
+                    if(mTrnFwd.FwdStatusId == (byte)ForwardStatusEnum.Forward)
                     {
                         MTrnFwd? mTrnFwd1 = await _context.TrnFwds.FirstOrDefaultAsync(x => x.RequestId == mTrnFwd.RequestId && x.ToAspNetUsersId == mTrnFwd.FromAspNetUsersId && x.UpdatedOn == mTrnFwd.UpdatedOn);
                         if(mTrnFwd1!=null)
                         {
-                            mTrnFwd1.FwdStatusId = 2;
+                            mTrnFwd1.FwdStatusId = (byte)ForwardStatusEnum.Approved;
                             await _context.SaveChangesAsync();
                         }
                     }
@@ -87,7 +87,7 @@ namespace DataAccessLayer
             try
             {
                 string[] columnsToIgnore = { "IsValid", "Remarks" };
-                byte StepId = 3;
+                byte StepId = (byte)ApplicationStepEnum.PendingApplicationVerifierLevel;
                 using (var connection = _contextDP.CreateConnection())
                 {
 
